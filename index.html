@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#020105">
+<title>UZI BOSS FIGHT</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="rotate-hint" id="rotate-hint">↻ ПОВЕРНИ ТЕЛЕФОН<br><small>игра лучше в горизонтальном режиме</small></div>
+
+<main class="game">
+
+<header>
+    <div class="eyebrow">MURDER DRONES × UNDERTALE</div>
+    <h1>UZI <span>BOSS FIGHT</span></h1>
+</header>
+
+<!-- Всё, что видно в бою (HP, фазы, меню, главное меню, пауза), рисуется на canvas 640×480 внутри main.js.
+     Оверлей ниже показывается только после победы или поражения. -->
+<section class="arena-wrap">
+    <canvas id="game" width="640" height="480" aria-label="Арена боя с Uzi"></canvas>
+
+    <div class="overlay" id="overlay" style="display:none">
+        <h2 id="overlay-title"></h2>
+        <p id="overlay-text"></p>
+        <div class="overlay-buttons">
+            <button id="start" type="button">ЗАНОВО</button>
+            <button id="menu-btn" type="button">ГЛАВНОЕ МЕНЮ</button>
+        </div>
+    </div>
+</section>
+
+<section class="controls">
+    <div class="help">
+        WASD / СТРЕЛКИ — ДВИЖЕНИЕ |
+        Z / ENTER — ВЫБОР |
+        X — НАЗАД |
+        SHIFT — МЕДЛЕННЕЕ |
+        ESC / P — ПАУЗА |
+        M — ЗВУК
+    </div>
+    <div class="touch-help">ТАЩИ ПАЛЬЦЕМ ПО АРЕНЕ — ДВИЖЕНИЕ</div>
+    <div class="btn-row">
+        <button id="pause-btn" type="button" aria-label="Пауза">⏸ ПАУЗА</button>
+        <button id="back-btn" type="button" aria-label="Назад">✕ НАЗАД</button>
+        <button id="mute" type="button">SOUND: ON</button>
+        <button id="fs-btn" type="button" aria-label="Полный экран">⛶ ЭКРАН</button>
+    </div>
+</section>
+
+</main>
+
+<script src="main.js" defer></script>
+<script>
+/* мобильные кнопки: шлют те же клавиши, что и клавиатура */
+(function () {
+    function tap(key) {
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: key, bubbles: true }));
+        document.dispatchEvent(new KeyboardEvent("keyup", { key: key, bubbles: true }));
+    }
+    function bind(id, fn) {
+        var b = document.getElementById(id);
+        if (!b) return;
+        b.addEventListener("click", function (e) { fn(); e.currentTarget.blur(); });
+    }
+    bind("pause-btn", function () { tap("p"); });
+    bind("back-btn", function () { tap("x"); });
+    bind("fs-btn", function () {
+        var el = document.documentElement;
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+            (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+            return;
+        }
+        var req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (!req) return;
+        var r = req.call(el);
+        Promise.resolve(r).then(function () {
+            if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function () {});
+        }).catch(function () {});
+    });
+    /* не даём странице зумиться двойным тапом / скроллиться на арене */
+    document.addEventListener("dblclick", function (e) { e.preventDefault(); }, { passive: false });
+    document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+    document.addEventListener("contextmenu", function (e) { if (e.target.tagName === "CANVAS") e.preventDefault(); });
+})();
+</script>
+</body>
+</html>
